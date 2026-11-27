@@ -7,438 +7,85 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#07080f; --bg2:#0f1220; --panel:#141a2e; --panel2:#1c2440;
-  --gold:#e8c46a; --neon:#5eead4; --danger:#ff4d6d; --purple:#a78bfa;
-  --text:#e8ecf8; --dim:#8b93b0;
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
-  font-family:'Inter',system-ui,sans-serif;user-select:none}
-#app{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
-.bgfx{position:fixed;inset:0;pointer-events:none;z-index:0;
-  background:radial-gradient(circle at 20% 10%,rgba(94,234,212,.12),transparent 40%),
-             radial-gradient(circle at 80% 90%,rgba(167,139,250,.14),transparent 45%),
-             radial-gradient(circle at 50% 50%,rgba(232,196,106,.05),transparent 60%),
-             linear-gradient(180deg,#07080f,#0d1020)}
-.stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
-  background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),
-                   radial-gradient(1px 1px at 70% 60%,#fff,transparent),
-                   radial-gradient(1.5px 1.5px at 40% 80%,#e8c46a,transparent),
-                   radial-gradient(1px 1px at 85% 20%,#5eead4,transparent),
-                   radial-gradient(1px 1px at 10% 70%,#fff,transparent);
-  animation:tw 6s infinite alternate}
-@keyframes tw{from{opacity:.3}to{opacity:.8}}
-
-header{position:relative;z-index:2;padding:12px 16px;display:flex;gap:10px;align-items:center;
-  border-bottom:1px solid rgba(232,196,106,.15);background:rgba(7,8,15,.6);backdrop-filter:blur(10px)}
-header .logo{font-family:'Cinzel';font-weight:900;font-size:16px;letter-spacing:1px;
-  background:linear-gradient(90deg,var(--gold),var(--neon));-webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer}
-header .stats{margin-left:auto;display:flex;gap:10px;font-size:12px;font-weight:700}
-.stat{display:flex;align-items:center;gap:3px;color:var(--dim)}
-.stat b{color:var(--text)}
-
-main{position:relative;z-index:2;flex:1;overflow-y:auto;padding:16px;scrollbar-width:none}
-main::-webkit-scrollbar{display:none}
-
-.card{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid rgba(232,196,106,.15);
-  border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 8px 30px rgba(0,0,0,.4);
-  animation:fadeUp .35s ease both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-
-h2{font-family:'Cinzel';font-size:18px;margin-bottom:8px;color:var(--gold)}
-h3{font-family:'Cinzel';font-size:15px;margin-bottom:6px;color:var(--neon)}
-p{line-height:1.55;font-size:14px;color:var(--text);margin-bottom:10px}
-.dim{color:var(--dim);font-size:13px}
-.flavor{font-style:italic;color:var(--purple);font-size:13px;border-left:2px solid var(--purple);padding-left:10px;margin:8px 0}
-
-.btn{display:block;width:100%;padding:14px;margin-bottom:10px;border:none;border-radius:12px;
-  font-family:'Inter';font-weight:800;font-size:14px;letter-spacing:.3px;cursor:pointer;
-  background:linear-gradient(135deg,var(--gold),#c79a3e);color:#1a1205;
-  transition:transform .12s,box-shadow .12s;box-shadow:0 4px 18px rgba(232,196,106,.25)}
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.45;pointer-events:none}
-.btn.ghost{background:rgba(94,234,212,.08);color:var(--neon);border:1px solid rgba(94,234,212,.35);box-shadow:none}
-.btn.danger{background:linear-gradient(135deg,var(--danger),#c1304a);color:#fff}
-.btn.purple{background:linear-gradient(135deg,var(--purple),#7c5cd6);color:#fff}
-
-.loc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.loc{background:rgba(94,234,212,.05);border:1px solid rgba(94,234,212,.2);border-radius:12px;
-  padding:14px 10px;text-align:center;cursor:pointer;transition:.15s}
-.loc:active{transform:scale(.96)}
-.loc.locked{opacity:.35;pointer-events:none;filter:grayscale(1)}
-.loc .ico{font-size:26px;margin-bottom:6px}
-.loc .name{font-size:12px;font-weight:700;color:var(--text)}
-.loc.done{border-color:var(--gold);background:rgba(232,196,106,.1)}
-
-.inv{display:flex;flex-wrap:wrap;gap:8px}
-.item{background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.35);
-  padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;color:var(--purple)}
-
-.choice{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);
-  border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;transition:.15s;font-size:14px}
-.choice:active{transform:scale(.98);background:rgba(232,196,106,.08);border-color:var(--gold)}
-.choice.secret{border-color:rgba(255,77,109,.5);background:rgba(255,77,109,.08)}
-
-.puzzle-input{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(94,234,212,.3);
-  background:rgba(0,0,0,.4);color:var(--text);font-size:16px;font-family:'Inter';text-align:center;
-  letter-spacing:3px;font-weight:700;margin-bottom:10px}
-.puzzle-input:focus{outline:none;border-color:var(--gold)}
-
-.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);
-  display:none;align-items:center;justify-content:center;padding:20px}
-.modal.show{display:flex;animation:fadeUp .25s ease}
-.modal-inner{background:linear-gradient(160deg,var(--panel),var(--panel2));
-  border:1px solid var(--gold);border-radius:20px;padding:24px;max-width:400px;width:100%;
-  text-align:center;box-shadow:0 0 60px rgba(232,196,106,.3);max-height:85vh;overflow-y:auto}
-
-.leader-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;
-  background:rgba(255,255,255,.03);margin-bottom:6px;font-size:13px}
-.leader-row.me{background:rgba(232,196,106,.12);border:1px solid rgba(232,196,106,.4)}
-.leader-row .rank{width:32px;font-weight:900;color:var(--gold);text-align:center}
-.leader-row .nick{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.leader-row .pts{color:var(--neon);font-weight:800}
-
-.ach{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;
-  background:rgba(255,255,255,.03);margin-bottom:6px;font-size:13px;opacity:.4}
-.ach.got{opacity:1;background:rgba(232,196,106,.1);border:1px solid rgba(232,196,106,.3)}
-.ach .em{font-size:22px}
-
-.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-20px);
-  z-index:100;background:linear-gradient(135deg,var(--gold),#c79a3e);color:#1a1205;
-  padding:12px 20px;border-radius:12px;font-weight:800;font-size:13px;opacity:0;
-  transition:.3s;box-shadow:0 8px 30px rgba(232,196,106,.4);pointer-events:none;max-width:90%;text-align:center}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-.footer-tabs{position:relative;z-index:2;display:flex;border-top:1px solid rgba(232,196,106,.15);
-  background:rgba(7,8,15,.8);backdrop-filter:blur(10px)}
-.ftab{flex:1;padding:12px;text-align:center;font-size:11px;font-weight:700;color:var(--dim);
-  cursor:pointer;transition:.15s}
-.ftab.active{color:var(--gold)}
-.ftab .ico{font-size:18px;display:block;margin-bottom:2px}
-
-.progress{height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:8px 0}
-.progress > div{height:100%;background:linear-gradient(90deg,var(--neon),var(--gold));border-radius:99px;transition:.4s}
-
-.hidden{display:none!important}
+:root{--bg:#07080f;--panel:#141a2e;--panel2:#1c2440;--gold:#e8c46a;--neon:#5eead4;--danger:#ff4d6d;--purple:#a78bfa;--text:#e8ecf8;--dim:#8b93b0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}#app{height:100%;display:flex;flex-direction:column;position:relative;background:radial-gradient(circle at 20% 10%,rgba(94,234,212,.12),transparent 40%),radial-gradient(circle at 80% 90%,rgba(167,139,250,.14),transparent 45%),linear-gradient(180deg,#07080f,#0d1020)}
+header{z-index:2;padding:12px 16px;display:flex;gap:10px;align-items:center;border-bottom:1px solid #e8c46a26;background:#07080f99}.logo{font-family:Cinzel,serif;font-weight:900;font-size:15px;letter-spacing:1px;color:var(--gold)}.stats{margin-left:auto;display:flex;gap:12px;font-size:12px;color:var(--dim)}.stats b{color:var(--text)}main{z-index:1;flex:1;overflow-y:auto;padding:16px;scrollbar-width:none}main::-webkit-scrollbar{display:none}.card{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid #e8c46a26;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 8px 30px #0006}h2,h3{font-family:Cinzel,serif;margin-bottom:8px}h2{font-size:18px;color:var(--gold)}h3{font-size:15px;color:var(--neon)}p{font-size:14px;line-height:1.55;margin-bottom:10px}.dim{font-size:13px;color:var(--dim)}.flavor{font-style:italic;color:var(--purple);border-left:2px solid var(--purple);padding-left:10px}.btn{display:block;width:100%;padding:14px;margin:10px 0 0;border:0;border-radius:12px;font:800 14px Inter,sans-serif;cursor:pointer;background:linear-gradient(135deg,var(--gold),#c79a3e);color:#1a1205}.btn.ghost{background:#5eead414;color:var(--neon);border:1px solid #5eead455}.btn.danger{background:linear-gradient(135deg,var(--danger),#c1304a);color:white}.loc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.loc,.choice{padding:14px 10px;text-align:center;border-radius:12px;cursor:pointer;background:#5eead40d;border:1px solid #5eead433}.loc.locked{opacity:.35;pointer-events:none}.loc .ico{font-size:25px;margin-bottom:6px}.loc .name{font-size:12px;font-weight:700}.choice{margin:8px 0;font-size:14px}.input{width:100%;padding:13px;background:#0006;color:white;border:1px solid #5eead455;border-radius:10px;font-size:17px;text-align:center}.inv{display:flex;flex-wrap:wrap;gap:8px}.item{padding:8px 11px;background:#a78bfa1a;color:var(--purple);border:1px solid #a78bfa55;border-radius:9px;font-size:12px}.tabs{z-index:2;display:flex;border-top:1px solid #e8c46a26;background:#07080fcc}.tab{flex:1;padding:10px 4px;text-align:center;color:var(--dim);font-size:11px;font-weight:700;cursor:pointer}.tab.active{color:var(--gold)}.tab span{display:block;font-size:18px;margin-bottom:3px}.toast{position:fixed;z-index:5;top:65px;left:50%;transform:translateX(-50%);background:var(--gold);color:#1a1205;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:800;display:none}.toast.show{display:block}.row{display:flex;align-items:center;gap:10px;padding:10px;background:#fff08;border-radius:9px;margin:6px 0}.row .grow{flex:1}.modal{position:fixed;inset:0;z-index:4;background:#000c;display:none;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modal-box{width:100%;max-width:390px;padding:22px;border:1px solid var(--gold);border-radius:18px;background:var(--panel);text-align:center}
 </style>
 </head>
 <body>
-<div class="bgfx"></div><div class="stars"></div>
-
 <div id="app">
-  <header>
-    <div class="logo" id="logoBtn">⟡ ЭХО БЕЗДНЫ</div>
-    <div class="stats">
-      <div class="stat">💠<b id="hScore">0</b></div>
-      <div class="stat">🎖<b id="hRank">—</b></div>
-    </div>
-  </header>
-
-  <main id="screen"></main>
-
-  <div class="footer-tabs" id="nav">
-    <div class="ftab active" data-tab="story"><span class="ico">📖</span>Сюжет</div>
-    <div class="ftab" data-tab="inv"><span class="ico">🎒</span>Инвентарь</div>
-    <div class="ftab" data-tab="top"><span class="ico">🏆</span>Топ</div>
-    <div class="ftab" data-tab="profile"><span class="ico">👤</span>Профиль</div>
-  </div>
+<header><div class="logo">⟡ ЭХО БЕЗДНЫ</div><div class="stats"><span>💠 <b id="score">0</b></span><span>🎖 <b id="rank">Новичок</b></span></div></header>
+<main id="screen" aria-live="polite"></main>
+<nav class="tabs" id="nav"><div class="tab active" data-tab="story"><span>📖</span>Сюжет</div><div class="tab" data-tab="inv"><span>🎒</span>Инвентарь</div><div class="tab" data-tab="top"><span>🏆</span>Топ</div><div class="tab" data-tab="profile"><span>👤</span>Профиль</div></nav>
 </div>
-
-<div class="modal" id="modal"><div class="modal-inner" id="modalInner"></div></div>
-<div class="toast" id="toast"></div>
-
+<div class="toast" id="toast" role="status"></div><div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
 <script>
-/* ══════════════════════════════════════════════════════════════
-   ЭХО БЕЗДНЫ v2 — Telegram Mini App
-   ИСПРАВЛЕНО:
-   ✔ visited теперь заполняется → достижение "Исследователь" работает
-   ✔ Секретная концовка доступна при наличии Осколка тьмы
-   ✔ Профиль: достижения через Object.entries
-   ✔ Топ: боты с jitter (живой рейтинг)
-   ✔ chapter растёт корректно по главам
-   ✔ energy/rep используются (энергия на переходы, репутация на концовку)
-   ✔ Модалка подтверждения вместо confirm()
-   ✔ Konami + мобильная альтернатива (свайп-код)
-   ✔ Ключи разнесены по локациям (hall → lab)
-   ✔ share ведёт на реальную ссылку Mini App
-   ✔ Пасхалка "долгий тап" работает и на десктопе (mousedown)
-   ✔ Убраны утечки setInterval
-   ══════════════════════════════════════════════════════════════ */
-
-const tg = window.Telegram?.WebApp;
-try{ tg.ready(); tg.expand(); tg.setHeaderColor?.('#07080f'); tg.setBackgroundColor?.('#07080f'); }catch(e){}
-
-const APP_URL = 'https://t.me/VoidEchobot_bot/kotewoit';
-
-const DEFAULT_STATE = {
-  version: 2,
-  name: 'Странник',
-  avatar: '👤',
-  score: 0,
-  energy: 100,
-  rep: 0,
-  chapter: 0,
-  sector: 'hub',
-  inventory: [],
-  flags: {},
-  visited: {},
-  ach: {},
-  endings: {},
-  dailyDone: false,
-  dailyDate: '',
-  started: false
-};
-
-let S = load();
-
-/* ─── СОХРАНЕНИЕ ─── */
-function load(){
-  try{
-    const raw = localStorage.getItem('echo_abyss_v2');
-    if(!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-    const d = JSON.parse(raw);
-    return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), d);
-  }catch(e){ return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+'use strict';
+const tg=window.Telegram&&window.Telegram.WebApp;
+try{if(tg){tg.ready();tg.expand();tg.setHeaderColor('#07080f');tg.setBackgroundColor('#07080f');}}catch(_e){}
+const KEY='echo_abyss_v3';
+const fresh=()=>({name:'Странник',score:0,started:false,sector:'hub',inventory:[],flags:{},endings:{},visited:{}});
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(!x||typeof x!=='object')return fresh();return {...fresh(),...x,inventory:Array.isArray(x.inventory)?x.inventory:[],flags:x.flags||{},endings:x.endings||{},visited:x.visited||{}};}catch(_e){return fresh();}}
+let S=load(),tab='story';
+const locations={hub:{name:'Центр станции',icon:'🛸',need:null,desc:'Пульсирующее сердце «Эхо-7». Здесь ты проснулся.'},hall:{name:'Западный зал',icon:'🚪',need:null,desc:'Коридор с мигающими лампами. Кто-то оставил записку.'},lab:{name:'Лаборатория',icon:'🧪',need:'key_lab',desc:'Здесь ставили опыты. Дверь заперта на код.'},garden:{name:'Гидропоника',icon:'🌿',need:'key_garden',desc:'Оранжерея в темноте. Слышен шёпот.'},reactor:{name:'Реактор',icon:'⚛️',need:'fragment1',desc:'Сердце Бездны бьётся здесь.'},archive:{name:'Архив',icon:'📚',need:'fragment2',desc:'Голографические записи прошлого.'},core:{name:'Ядро',icon:'💠',need:'fragment3',desc:'Здесь решается судьба станции.'}};
+const itemNames={old_key:'Старый ключ',key_lab:'Ключ лаборатории',key_garden:'Ключ гидропоники',fragment1:'Фрагмент Ядра I',fragment2:'Фрагмент Ядра II',fragment3:'Фрагмент Ядра III',dark:'Осколок тьмы'};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(_e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function notify(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.remove('show'),2200);try{tg?.HapticFeedback?.notificationOccurred('success');}catch(_e){}}
+function rank(){return S.score>=2000?'Легенда':S.score>=1000?'Мастер':S.score>=500?'Искатель':S.score>=150?'Странник':'Новичок';}
+function score(n){S.score+=n;save();render();}
+function has(x){return S.inventory.includes(x)}
+function give(x){if(!has(x)){S.inventory.push(x);save();}}
+function card(title,body){return `<section class="card"><h3>${title}</h3>${body}</section>`}
+function story(){
+ if(!S.started)return `<section class="card"><h2>Пролог</h2><p>Ты открываешь глаза. Вокруг — металл, холод и тишина, нарушаемая лишь далёким гулом.</p><p class="flavor">«Станция „Эхо-7“. Система жизнеобеспечения на 6%. Бездна близко».</p><p>Найди три фрагмента Ядра, чтобы решить судьбу станции.</p><button class="btn" data-act="start">Начать приключение ▶</button></section>`;
+ if(S.endings.chosen)return finale();
+ const l=locations[S.sector]||locations.hub; S.visited[S.sector]=true;
+ let html=`<section class="card"><h2>${l.icon} ${l.name}</h2><p class="dim">${l.desc}</p><p class="dim">Фрагменты: ${['fragment1','fragment2','fragment3'].filter(has).length} / 3</p></section>`;
+ html+=event(S.sector);
+ html+='<section class="card"><h3>Перемещение</h3><div class="loc-grid">';
+ Object.entries(locations).forEach(([id,x])=>{if(id===S.sector)return;const locked=x.need&&!has(x.need);html+=`<div class="loc ${locked?'locked':''}" data-goto="${id}"><div class="ico">${locked?'🔒':x.icon}</div><div class="name">${locked?'Заперто':x.name}</div></div>`;});
+ return html+'</div></section>';
 }
-function save(){ try{ localStorage.setItem('echo_abyss_v2', JSON.stringify(S)); }catch(e){} }
-
-/* ─── UI УТИЛИТЫ ─── */
-function toast(msg){
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2200);
-  try{ tg.HapticFeedback?.notificationOccurred('success'); }catch(e){}
+function event(id){
+ if(id==='hub')return !S.flags.hub?card('Голос станции','<p>«Странник... возьми это, может, поможет».</p><p class="dim">На полу лежит старый ключ.</p><button class="btn" data-act="hub">Подобрать 🔑</button>'):card('Тишина','<p class="flavor">«Станция дышит. Она ждёт тебя».</p><p>В западном зале может найтись полезная информация.</p>');
+ if(id==='hall')return !S.flags.note?card('Записка на стене','<p class="flavor">«Код лаборатории — день, когда всё началось: 07...»</p><button class="btn ghost" data-act="note">Прочитать записку</button>'):!has('key_lab')?card('Тайник','<p>За панелью блестит ключ лаборатории. Рядом лежит ключ от гидропоники.</p><button class="btn" data-act="keys">Забрать ключи 🔑</button>'):card('Пусто','<p>Здесь больше нечего искать.</p>');
+ if(id==='lab')return !S.flags.lab?card('Головоломка: код двери','<p>Подсказка из записки: «07...». Введи четырёхзначный код <b>0707</b>.</p><input class="input" id="code" inputmode="numeric" maxlength="4" placeholder="••••"><button class="btn" data-act="solve">Ввести код</button>'):!has('fragment1')?card('Шкаф с уликами','<p>В морозильной камере найден Фрагмент Ядра I.</p><button class="btn" data-act="frag1">Забрать фрагмент 💠</button>'):card('Пусто','<p>Лаборатория молчит.</p>');
+ if(id==='garden')return !S.flags.garden?card('Шёпот','<p>«Кто ты... Странник или Хранитель?»</p><div class="choice" data-act="ally">Ответить дружелюбно 💚</div><div class="choice" data-act="enemy">Ответить с угрозой ⚔️</div>'):!has('fragment2')?card('Алтарь растений','<p>За лианами спрятан сундук. Внутри — Фрагмент Ядра II.</p><button class="btn" data-act="frag2">Забрать фрагмент 💠</button>'):card('Покой','<p>Гидропоника затихла.</p>');
+ if(id==='reactor')return !S.flags.reactor?card('Головоломка: руны','<p>Повтори последовательность: <b>◇ ◆ ◇</b>.</p><div class="loc-grid"><div class="loc" data-act="rune" data-rune="d1"><div class="ico">◇</div><div class="name">Пустота</div></div><div class="loc" data-act="rune" data-rune="d2"><div class="ico">◆</div><div class="name">Свет</div></div></div><p class="dim">Введено: ${S.flags.runes||0} / 3</p>`):!has('fragment3')?card('Реактор открыт','<p>Внутри бьётся Фрагмент Ядра III.</p><button class="btn" data-act="frag3">Забрать фрагмент 💠</button>'):card('Гул стих','<p>Реактор стабилизирован.</p>');
+ if(id==='archive')return card('Архив','<p>Запись расшифрована: станция можно спасти, но осколок тьмы предлагает иной путь.</p><button class="btn ghost" data-act="dark">Забрать осколок тьмы 🌑</button>');
+ if(id==='core')return ['fragment1','fragment2','fragment3'].every(has)?card('Ядро','<p>Три фрагмента на месте. Какой будет судьба станции?</p><button class="btn" data-ending="save">Стабилизировать станцию</button><button class="btn ghost" data-ending="leave">Покинуть станцию</button>${has('dark')?'<button class="btn danger" data-ending="dark">Принять силу Бездны</button>':''}`):card('Заблокировано','<p>Нужно собрать все три фрагмента Ядра.</p>');
+ return '';
 }
-function haptic(type='light'){ try{ tg.HapticFeedback?.impactOccurred(type); }catch(e){} }
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
-
-/* ─── МОДАЛКА ─── */
-function showModal(html){
-  document.getElementById('modalInner').innerHTML = html;
-  document.getElementById('modal').classList.add('show');
-}
-function closeModal(){ document.getElementById('modal').classList.remove('show'); }
-document.getElementById('modal').addEventListener('click', e => {
-  if(e.target.id === 'modal') closeModal();
+function finale(){const name={save:'Станция спасена',leave:'Путь в неизвестность',dark:'Эхо Бездны'}[S.endings.chosen]||'Конец';return `<section class="card"><h2>🏁 ${name}</h2><p>${S.endings.chosen==='save'?'Свет возвращается в коридоры. Эхо-7 снова жива.':S.endings.chosen==='leave'?'Ты уходишь в звёздную тьму, оставив прошлое позади.':'Бездна отвечает на зов. Ты становишься её новым голосом.'}</p><p class="dim">Очки: ${S.score}</p><button class="btn ghost" data-act="restart">Начать заново</button></section>`;}
+function inventory(){const items=S.inventory.map(x=>`<span class="item">${itemNames[x]||esc(x)}</span>`).join('');return `<section class="card"><h2>🎒 Инвентарь</h2>${items?`<div class="inv">${items}</div>`:'<p class="dim">Пока пусто.</p>'}</section>`;}
+function leaderboard(){const rows=[['xX_Shadow_Xx',4820],['Некромант',4110],['Ева_2077',3975],['DarkSoul',3640],['Пилигрим',3120],['Ты',S.score]];return `<section class="card"><h2>🏆 Рейтинг</h2><p class="dim">Локальный рейтинг — очки этого прохождения.</p>${rows.sort((a,b)=>b[1]-a[1]).map((x,i)=>`<div class="row"><b>${i+1}.</b><span class="grow">${esc(x[0])}</span><b>${x[1]}</b></div>`).join('')}</section>`;}
+function profile(){return `<section class="card"><h2>👤 Профиль</h2><p>Имя: <b>${esc(S.name)}</b></p><p>Очки: <b>${S.score}</b> · Ранг: <b>${rank()}</b></p><p>Посещено локаций: ${Object.keys(S.visited).length}</p><button class="btn ghost" data-act="rename">Изменить имя</button><button class="btn danger" data-act="reset">Сбросить сохранение</button></section>`;}
+function render(){document.getElementById('score').textContent=S.score;document.getElementById('rank').textContent=rank();const out=tab==='story'?story():tab==='inv'?inventory():tab==='top'?leaderboard():profile();document.getElementById('screen').innerHTML=out;}
+function modal(html){document.getElementById('modalBox').innerHTML=html;document.getElementById('modal').classList.add('show');}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+document.getElementById('nav').addEventListener('click',e=>{const el=e.target.closest('[data-tab]');if(!el)return;tab=el.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===el));render();});
+document.getElementById('screen').addEventListener('click',e=>{const go=e.target.closest('[data-goto]');if(go){const dest=go.dataset.goto;if(locations[dest]&&(!locations[dest].need||has(locations[dest].need))){S.sector=dest;S.visited[dest]=true;save();render();}return;}
+ const ending=e.target.closest('[data-ending]');if(ending){S.endings.chosen=ending.dataset.ending;S.score+=100;save();render();notify('Финал достигнут!');return;}
+ const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
+ if(act==='start'){S.started=true;S.score+=10;S.visited.hub=true;save();render();}
+ else if(act==='hub'){give('old_key');S.flags.hub=true;S.score+=10;save();render();notify('Получен старый ключ');}
+ else if(act==='note'){S.flags.note=true;save();render();}
+ else if(act==='keys'){give('key_lab');give('key_garden');S.score+=20;save();render();notify('Получены ключи от лаборатории и гидропоники');}
+ else if(act==='solve'){if((document.getElementById('code')?.value||'').trim()==='0707'){S.flags.lab=true;S.score+=50;save();render();notify('Код принят!');}else notify('Неверный код. Подсказка: 07••');}
+ else if(act==='frag1'){give('fragment1');S.score+=50;save();render();}
+ else if(act==='ally'||act==='enemy'){S.flags.garden=true;if(act==='ally'){S.score+=30;S.flags.friend=true;}else{S.score+=10;give('dark');}save();render();notify(act==='ally'?'Незнакомец стал союзником':'Осколок тьмы найден');}
+ else if(act==='frag2'){give('fragment2');S.score+=50;save();render();}
+ else if(act==='rune'){const expected=['d1','d2','d1'];let n=Number(S.flags.runes||0);if(a.dataset.rune===expected[n]){n++;if(n===3){S.flags.reactor=true;S.flags.runes=0;S.score+=50;notify('Последовательность решена!');}else S.flags.runes=n;}else{S.flags.runes=0;notify('Ошибка. Начни последовательность сначала.');}save();render();}
+ else if(act==='frag3'){give('fragment3');S.score+=50;save();render();}
+ else if(act==='dark'){give('dark');save();render();notify('Осколок тьмы добавлен в инвентарь');}
+ else if(act==='rename'){modal('<h2>Имя странника</h2><input class="input" id="newName" maxlength="24" value="'+esc(S.name)+'"><button class="btn" data-modal-act="saveName">Сохранить</button><button class="btn ghost" data-modal-act="close">Отмена</button>');}
+ else if(act==='reset'){modal('<h2>Сбросить игру?</h2><p>Все сохранённые данные будут удалены.</p><button class="btn danger" data-modal-act="reset">Сбросить</button><button class="btn ghost" data-modal-act="close">Отмена</button>');}
+ else if(act==='restart'){S=fresh();tab='story';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='story'));save();render();}
 });
-
-/* ─── ОЧКИ / ДОСТИЖЕНИЯ ─── */
-function addScore(n){
-  S.score += n;
-  save();
-  if(currentTab === 'story') renderHeader();
-  else render();
-}
-const ACH = {
-  first:      {name:'Первый шаг',     em:'👣', desc:'Начать приключение'},
-  explore:    {name:'Исследователь',  em:'🧭', desc:'Посетить 5 локаций'},
-  puzzle:     {name:'Разгадатель',    em:'🧩', desc:'Решить головоломку'},
-  secret1:    {name:'Шёпот тьмы',     em:'🌑', desc:'Найти первую пасхалку'},
-  rich:       {name:'Богач',          em:'💎', desc:'Набрать 500 очков'},
-  ending:     {name:'Финал',          em:'🏁', desc:'Достичь любой концовки'},
-  konami:     {name:'Konami',         em:'🎮', desc:'Ввести код Konami'},
-  npc_love:   {name:'Сердцеед',       em:'💗', desc:'Подружиться с NPC'},
-  all_puzzles:{name:'Мастер разума',  em:'🧠', desc:'Решить все головоломки'},
-  all_endings:{name:'Вселенная',      em:'🌌', desc:'Увидеть все 4 концовки'}
-};
-function addAch(id){
-  if(S.ach[id] || !ACH[id]) return;
-  S.ach[id] = true; S.score += 50; save();
-  toast('🏅 Достижение: ' + ACH[id].name);
-}
-
-/* ─── ТОП (живой) ─── */
-function getLeaders(){
-  const base = [
-    {nick:'xX_Shadow_Xx', pts: 4820},
-    {nick:'Некромант',    pts: 4110},
-    {nick:'Ева_2077',     pts: 3975},
-    {nick:'DarkSoul',     pts: 3640},
-    {nick:'Пилигрим',     pts: 3120},
-    {nick:'ByteWolf',     pts: 2870},
-    {nick:'Странник666',  pts: 2500},
-    {nick:'Лиса',         pts: 1990}
-  ];
-  const jitter = () => Math.floor(Math.random()*220) - 110;
-  const list = base.map(b => ({...b, pts: Math.max(0, b.pts + jitter())}));
-  list.push({nick: S.name || 'Ты', pts: S.score, me: true});
-  return list.sort((a,b)=>b.pts - a.pts).map((x,i)=>({...x, rank: i+1}));
-}
-function rankName(score){
-  if(score >= 2000) return 'Легенда';
-  if(score >= 1000) return 'Мастер';
-  if(score >= 500)  return 'Искатель';
-  if(score >= 150)  return 'Странник';
-  return 'Новичок';
-}
-
-/* ─── ХЕДЕР ─── */
-function renderHeader(){
-  document.getElementById('hScore').textContent = S.score;
-  document.getElementById('hRank').textContent = rankName(S.score);
-}
-
-/* ─── НАВИГАЦИЯ ─── */
-let currentTab = 'story';
-document.getElementById('nav').addEventListener('click', e => {
-  const t = e.target.closest('.ftab'); if(!t) return;
-  haptic();
-  setTab(t.dataset.tab);
-});
-function setTab(tab){
-  currentTab = tab;
-  document.querySelectorAll('.ftab').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
-  render();
-}
-
-/* ─── РЕНДЕР ─── */
-function render(){
-  const scr = document.getElementById('screen');
-  renderHeader();
-  if(currentTab === 'story')   scr.innerHTML = renderStory();
-  if(currentTab === 'inv')     scr.innerHTML = renderInv();
-  if(currentTab === 'top')     scr.innerHTML = renderTop();
-  if(currentTab === 'profile') scr.innerHTML = renderProfile();
-}
-
-/* ═══════════════ ЛОКАЦИИ ═══════════════ */
-const LOCS = {
-  hub:     {name:'Центр станции', ico:'🛸', need:null,       desc:'Пульсирующее сердце «Эхо-7». Здесь ты проснулся.'},
-  hall:    {name:'Западный зал', ico:'🚪', need:null,       desc:'Коридор с мигающими лампами. Кто-то оставил записку.'},
-  lab:     {name:'Лаборатория',  ico:'🧪', need:'key_lab',   desc:'Здесь ставили опыты. Дверь заперта на код.'},
-  garden:  {name:'Гидропоника',  ico:'🌿', need:'key_garden',desc:'Оранжерея в темноте. Слышен шёпот.'},
-  reactor: {name:'Реактор',      ico:'⚛️', need:'fragment1', desc:'Сердце Бездны бьётся здесь.'},
-  archive: {name:'Архив',        ico:'📚', need:'fragment2', desc:'Голографические записи прошлого.'},
-  core:    {name:'Ядро',         ico:'💠', need:'fragment3', desc:'Финальная точка. Здесь решается судьба.'}
-};
-
-function chapterProgress(){ return Math.round((S.chapter / 4) * 100); }
-
-function renderStory(){
-  if(!S.started){
-    return `<div class="card">
-      <h2>Пролог</h2>
-      <p>Ты открываешь глаза. Вокруг — металл, холод и тишина, нарушаемая лишь далёким гулом.</p>
-      <p class="flavor">«...станция "Эхо-7". Система жизнеобеспечения на 6%. Бездна близко».</p>
-      <p>Ты не помнишь, как здесь оказался. Но голос в голове шепчет: <b>найди три фрагмента Ядра. Иначе всё исчезнет.</b></p>
-      <button class="btn" data-act="start">Начать приключение ▶</button>
-    </div>`;
-  }
-
-  if(S.chapter >= 4) return renderFinale();
-
-  const loc = LOCS[S.sector] || LOCS.hub;
-  let html = `<div class="card">
-    <h2>${loc.ico} ${loc.name}</h2>
-    <p class="dim">${loc.desc}</p>
-    <div class="progress"><div style="width:${chapterProgress()}%"></div></div>
-    <p class="dim">Глава ${S.chapter+1} из 4 · Прогресс ${chapterProgress()}% · ⚡ Энергия ${S.energy}</p>
-  </div>`;
-
-  html += renderLocationEvent(S.sector);
-
-  html += `<div class="card"><h3>Перемещение</h3><div class="loc-grid">`;
-  for(const [id, l] of Object.entries(LOCS)){
-    if(id === S.sector) continue;
-    const locked = l.need && !S.inventory.includes(l.need);
-    html += `<div class="loc ${locked?'locked':''}" data-goto="${id}">
-      <div class="ico">${locked?'🔒':l.ico}</div>
-      <div class="name">${locked?'Заперто':l.name}</div>
-    </div>`;
-  }
-  html += `</div></div>`;
-  return html;
-}
-
-/* ─── СОБЫТИЯ ─── */
-function renderLocationEvent(id){
-  switch(id){
-    case 'hub':
-      if(!S.flags.hubIntro){
-        return `<div class="card">
-          <h3>Голос станции</h3>
-          <p>«Странник... ты снова здесь. Возьми это — может, поможет».</p>
-          <p class="dim">На полу лежит <b>Старый ключ</b>.</p>
-          <button class="btn" data-act="hub_intro">Подобрать 🔑</button>
-        </div>`;
-      }
-      return `<div class="card">
-        <h3>Тишина</h3>
-        <p class="flavor">«Станция дышит. Она ждёт тебя».</p>
-        <p class="dim">Подсказка: на станции есть скрытые двери. Изучай всё вокруг.</p>
-      </div>`;
-
-    case 'hall':
-      if(!S.flags.hallNote){
-        return `<div class="card">
-          <h3>Записка на стене</h3>
-          <p class="flavor">«Код к лаборатории — день, когда всё началось. 07... дальше сам».</p>
-          <button class="btn ghost" data-act="read_note">Прочитать 📜</button>
-        </div>`;
-      }
-      if(!S.flags.gotKeyLab){
-        return `<div class="card">
-          <h3>Тайник</h3>
-          <p>За панелью что-то блестит. <b>Ключ лаборатории</b>!</p>
-          <button class="btn" data-act="take_key_lab">Забрать 🔑</button>
-        </div>`;
-      }
-      return `<div class="card"><h3>Пусто</h3><p class="dim">Здесь больше нечего искать.</p></div>`;
-
-    case 'lab':
-      if(!S.flags.labPuzzle){
-        return `<div class="card">
-          <h3>Головоломка: код двери</h3>
-          <p>На панели мигают цифры. Подсказка из записки: <b>«07...»</b>. Введи четырёхзначный код.</p>
-          <input class="puzzle-input" id="puzzInput" type="tel" maxlength="4" placeholder="****">
-          <button class="btn" data-act="solve_lab">Ввести код</button>
-        </div>`;
-      }
-      if(!S.inventory.includes('fragment1')){
-        return `<div class="card">
-          <h3>Шкаф с уликами</h3>
-          <p>Ты нашёл <b>Фрагмент Ядра I</b> в морозильной камере.</p>
-          <button class="btn" data-act="take_frag1">Забрать фрагмент 💠</button>
-        </div>`;
-      }
-      return `<div class="card"><h3>Пусто</h3><p class="dim">Лаборатория молчит.</p></div>`;
-
-    case 'garden':
-      if(!S.flags.gardenDone){
-        return `<div class="card">
-          <h3>Шёпот</h3>
-          <p>Из темноты доносится голос: «Кто ты... Странник или Хранитель?»</p>
-          <div class="choice" data-act="garden_ally">Ответить дружелюбно</div>
-          <div class="choice" data-act="garden_enemy">Ответить с угрозой</div>
-        </div>`;
-      }
-      if(!S.flags.frag2taken){
-        return `<div class="card">
-          <h3>Алтарь растений</h3>
-          <p>За лианами спрятан сундук. Внутри — <b>Фрагмент Ядра II</b>.</p>
-          <button class="btn" data-act="take_frag2">Забрать фрагмент 💠</button>
-        </div>`;
-      }
-      return `<div class="card"><h3>Покой</h3><p class="dim">Гидропоника затихла.</p></div>`;
-
-    case 'reactor':
-      if(!S.flags.reactorPuzzle){
-        return `<div class="card">
-          <h3>Головоломка: последовательность</h3>
-          <p>Три руны светятся: <b>◇ ◆ ◇</b>. Повтори последовательность.</p>
-          <div class="loc-grid">
-            <div class="loc" data-act="rune" data-rune="d1"><div class="ico">◇</div><div class="name">Пустота</div></div>
-            <div class="loc" data-act="rune" data-rune="d2"><div class="ico">◆</div><div class="name">Свет</div></div>
-          </div>
-          <p class="dim" id="runeStatus">0 / 3</p>
-        </div>`;
-      }
-      if(!S.flags.frag3taken){
-        return `<div class="card">
-          <h3>Реактор открыт</h3>
-          <p>Внутри бьётся <b>Фрагмент Ядра III</b>.</p>
-          <button class="btn" data-act="take_frag3">Забрать фрагмент 💠</button>
-        </div>`;
-      }
-      return `<div class="card"><h3>Гул стих</h3><p class=
+document.getElementById('modal').addEventListener('click',e=>{const a=e.target.closest('[data-modal-act]');if(!a)return;if(a.dataset.modalAct==='close'){closeModal();return;}if(a.dataset.modalAct==='saveName'){const v=(document.getElementById('newName')?.value||'').trim();if(v)S.name=v.slice(0,24);save();closeModal();render();}if(a.dataset.modalAct==='reset'){S=fresh();tab='story';save();closeModal();document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='story'));render();notify('Сохранение сброшено');}});
+render();
+</script>
+</body>
+</html>
